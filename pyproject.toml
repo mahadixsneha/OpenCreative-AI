@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opencreative-ai"
+version = "1.0.0"
+description = "OpenCreative AI - modular AI multimedia production platform (Termux-first)"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+# Core is stdlib-only on purpose: the basic CLI must run on Android Termux
+# without Docker, Node.js, or heavy wheels. Heavier stacks are optional extras.
+dependencies = []
+
+[project.optional-dependencies]
+web = ["fastapi>=0.110", "uvicorn>=0.29", "pydantic>=2.6"]
+rich-cli = ["typer>=0.12", "rich>=13.7"]
+media = ["Pillow>=10.3"]
+dev = ["pytest>=8.0", "httpx>=0.27"]
+
+[project.scripts]
+opencreative = "opencreative.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
