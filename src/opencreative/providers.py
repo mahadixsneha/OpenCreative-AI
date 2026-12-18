@@ -165,8 +165,13 @@ class OpenAICompatibleClient:
         use_model = model or self.cfg.model
         if not use_model:
             raise ProviderError(f"{self.cfg.name}: no model configured")
-        data = self._request("POST", "/chat/completions", {
-            "model": use_model, "messages": messages, "temperature": temperature})
+        payload = {"model": use_model, "messages": messages,
+                   "temperature": temperature, "max_tokens": 1500}
+        if "openrouter" in self.cfg.base_url or use_model.startswith("openrouter/"):
+            # Free reasoning models can spend the whole budget thinking and
+            # return null content; exclude reasoning from the response.
+            payload["reasoning"] = {"exclude": True}
+        data = self._request("POST", "/chat/completions", payload)
         try:
             content = data["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError) as exc:
